@@ -26,48 +26,48 @@
   <div class="fixed inset-0 bg-white/60 pointer-events-none z-0"></div>
 
   <!-- Identidad actual -->
-  <div class="fixed top-4 left-4 z-50">
-    <button id="switchCharBtn" class="bg-white rounded-full pl-1 pr-3 shadow-lg flex items-center gap-2 hover:shadow-xl transition overflow-hidden">
-      <img id="currentCharImg" src="" alt="" class="w-20 h-20 object-cover object-top">
-      <span id="currentCharName" class="text-sm font-semibold text-purple-700"></span>
+  <div class="fixed top-2 left-2 md:top-4 md:left-4 z-50">
+    <button id="switchCharBtn" class="bg-white rounded-full pl-1 pr-2 md:pr-3 shadow-lg flex items-center gap-1 md:gap-2 hover:shadow-xl transition overflow-hidden">
+      <img id="currentCharImg" src="" alt="" class="w-10 h-10 md:w-20 md:h-20 object-cover object-top">
+      <span id="currentCharName" class="text-xs md:text-sm font-semibold text-purple-700"></span>
       <i class="fa-solid fa-rotate text-gray-400 text-xs"></i>
     </button>
   </div>
 
-  <div class="relative z-10 max-w-5xl mx-auto px-4 py-10">
+  <div class="relative z-10 max-w-5xl mx-auto px-4 py-3 md:py-10">
 
     <!-- Header -->
     <div class="flex flex-col items-center text-center">
-      <img src="img/gabi.png" alt="Fui hater" class="w-40 md:w-52 drop-shadow-xl">
+      <img src="img/gabi.png" alt="Fui hater" class="w-20 md:w-52 drop-shadow-xl">
     </div>
 
     <!-- Contenido: cards a la izquierda, jar a la derecha -->
-    <div class="flex flex-col md:flex-row gap-6 items-start">
+    <div class="flex flex-col md:flex-row gap-3 md:gap-6 items-start">
       <div class="flex-1 w-full">
-        <div id="cardsContainer" class="bg-white/60 rounded-2xl p-4 shadow-inner overflow-auto max-h-[40vh] space-y-4">
+        <div id="cardsContainer" class="bg-white/60 rounded-2xl p-3 md:p-4 shadow-inner overflow-auto max-h-[30vh] md:max-h-[40vh] space-y-3 md:space-y-4">
           <!-- Los cards se insertan aqui via JS -->
-          <div id="emptyState" class="hidden text-center text-gray-400 py-10">
-            <i class="fa-solid fa-comment-slash text-4xl mb-3"></i>
-            <p>Todavia no hay frases. ¡Se la primera persona en agregar una!</p>
+          <div id="emptyState" class="hidden text-center text-gray-400 py-4 md:py-10">
+            <i class="fa-solid fa-comment-slash text-2xl md:text-4xl mb-2 md:mb-3"></i>
+            <p class="text-sm md:text-base">Todavia no hay frases. ¡Se la primera persona en agregar una!</p>
           </div>
         </div>
       </div>
 
       <div class="flex flex-col items-center shrink-0 md:w-48 w-full">
-        <div class="relative w-32 md:w-40">
+        <div class="relative w-16 md:w-40">
           <img src="img/jar.png" alt="Jar de votos" class="w-full drop-shadow-xl">
           <div id="jarPapers" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
         </div>
-        <div class="mt-1 bg-white rounded-full px-4 py-1 shadow flex items-center gap-2">
-          <img src="img/swear.png" alt="Votos" class="w-5 h-5">
-          <span id="jarCount" class="font-bold text-purple-700">0</span>
+        <div class="mt-1 bg-white rounded-full px-3 md:px-4 py-1 shadow flex items-center gap-1 md:gap-2">
+          <img src="img/swear.png" alt="Votos" class="w-4 h-4 md:w-5 md:h-5">
+          <span id="jarCount" class="text-sm md:text-base font-bold text-purple-700">0</span>
         </div>
       </div>
     </div>
 
     <!-- Boton para agregar -->
-    <div class="flex justify-center mt-6">
-      <button id="openModalBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-6 py-3 rounded-full shadow-lg transition flex items-center gap-2">
+    <div class="flex justify-center mt-3 md:mt-6">
+      <button id="openModalBtn" class="bg-purple-600 hover:bg-purple-700 text-white text-sm md:text-base font-semibold px-4 py-2 md:px-6 md:py-3 rounded-full shadow-lg transition flex items-center gap-2">
         <i class="fa-solid fa-plus"></i>
         ¿Qué dijo ahora?
       </button>
