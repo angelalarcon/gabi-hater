@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elige tu personaje</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9333ea">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gabi dijo...">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</head>
+<body class="bg-[url('img/background.jpg')] bg-cover bg-fixed min-h-screen flex items-center justify-center overflow-hidden">
+
+  <div class="fixed inset-0 bg-white/60 pointer-events-none z-0"></div>
+
+  <div class="relative z-10 w-full max-w-2xl px-4 text-center">
+
+    <div class="flex items-center justify-center gap-4 md:gap-10">
+      <button id="prevBtn" class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/10 hover:bg-white/20 text-white text-2xl flex items-center justify-center transition shrink-0">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+
+      <div class="relative">
+        <div class="absolute inset-0 rounded-3xl bg-fuchsia-500/40 blur-2xl"></div>
+        <div id="portraitFrame" class="relative bg-gradient-to-b from-white/10 to-white/5 border-4 border-yellow-300 rounded-3xl p-4 md:p-6 w-56 md:w-72">
+          <img id="portraitImg" src="" alt="" class="w-full drop-shadow-2xl select-none pointer-events-none">
+        </div>
+      </div>
+
+      <button id="nextBtn" class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/10 hover:bg-white/20 text-white text-2xl flex items-center justify-center transition shrink-0">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <h2 id="nameLabel" class="font-['Bangers'] text-4xl md:text-6xl mt-8 text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-orange-400 drop-shadow-[0_3px_0_rgba(0,0,0,0.7)] tracking-wide">
+    </h2>
+
+    <div id="dots" class="flex items-center justify-center gap-3 mt-6"></div>
+
+    <button id="selectBtn" class="mt-10 bg-yellow-400 hover:bg-yellow-300 text-purple-950 font-['Bangers'] tracking-widest text-2xl md:text-3xl px-10 py-3 rounded-full shadow-xl transition">
+      ¡Soy yo!
+    </button>
+
+  </div>
+
+<script>
+  const CHARACTERS = [
+    { id: 'Angel', img: 'img/angel.png' },
+    { id: 'Anais', img: 'img/anais.png' },
+    { id: 'Gabriela', img: 'img/gabriela.png' },
+    { id: 'Nelson', img: 'img/nelson.png' }
+  ];
+
+  const CHARACTER_KEY = 'gabi_character';
+
+  if (sessionStorage.getItem(CHARACTER_KEY)) {
+    location.href = 'index.html';
+  }
+
+  let currentIndex = 0;
+
+  const portraitImg = document.getElementById('portraitImg');
+  const nameLabel = document.getElementById('nameLabel');
+  const dotsContainer = document.getElementById('dots');
+
+  CHARACTERS.forEach((char, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'w-3 h-3 rounded-full transition';
+    dot.dataset.index = i;
+    dot.addEventListener('click', () => { currentIndex = i; render(); });
+    dotsContainer.appendChild(dot);
+  });
+
+  function render() {
+    const char = CHARACTERS[currentIndex];
+    portraitImg.src = char.img;
+    portraitImg.alt = char.id;
+    nameLabel.textContent = char.id;
+
+    [...dotsContainer.children].forEach((dot, i) => {
+      dot.className = 'w-3 h-3 rounded-full transition ' + (i === currentIndex ? 'bg-yellow-300' : 'bg-white/20');
+    });
+  }
+
+  function next() {
+    currentIndex = (currentIndex + 1) % CHARACTERS.length;
+    render();
+  }
+  function prev() {
+    currentIndex = (currentIndex - 1 + CHARACTERS.length) % CHARACTERS.length;
+    render();
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+    if (e.key === 'Enter') selectCharacter();
+  });
+
+  function selectCharacter() {
+    const char = CHARACTERS[currentIndex];
+    sessionStorage.setItem(CHARACTER_KEY, char.id);
+    location.href = 'index.html';
+  }
+
+  document.getElementById('selectBtn').addEventListener('click', selectCharacter);
+  document.getElementById('portraitImg').addEventListener('click', selectCharacter);
+
+  render();
+</script>
+</body>
+</html>

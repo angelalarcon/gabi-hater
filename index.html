@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gabi dijo...</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css">
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9333ea">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gabi dijo...">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</head>
+<body class="bg-[url('img/background.jpg')] bg-cover bg-fixed min-h-screen">
+
+  <div class="fixed inset-0 bg-white/60 pointer-events-none z-0"></div>
+
+  <!-- Identidad actual -->
+  <div class="fixed top-4 left-4 z-50">
+    <button id="switchCharBtn" class="bg-white rounded-full pl-1 pr-3 shadow-lg flex items-center gap-2 hover:shadow-xl transition overflow-hidden">
+      <img id="currentCharImg" src="" alt="" class="w-20 h-20 object-cover object-top">
+      <span id="currentCharName" class="text-sm font-semibold text-purple-700"></span>
+      <i class="fa-solid fa-rotate text-gray-400 text-xs"></i>
+    </button>
+  </div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 py-10">
+
+    <!-- Header -->
+    <div class="flex flex-col items-center text-center">
+      <img src="img/gabi.png" alt="Fui hater" class="w-40 md:w-52 drop-shadow-xl">
+    </div>
+
+    <!-- Contenido: cards a la izquierda, jar a la derecha -->
+    <div class="flex flex-col md:flex-row gap-6 items-start">
+      <div class="flex-1 w-full">
+        <div id="cardsContainer" class="bg-white/60 rounded-2xl p-4 shadow-inner overflow-auto max-h-[40vh] space-y-4">
+          <!-- Los cards se insertan aqui via JS -->
+        </div>
+
+        <div id="emptyState" class="hidden text-center text-gray-400 py-10">
+          <i class="fa-solid fa-comment-slash text-4xl mb-3"></i>
+          <p>Todavia no hay frases. ¡Se la primera persona en agregar una!</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center shrink-0 md:w-48 w-full">
+        <div class="relative w-32 md:w-40">
+          <img src="img/jar.png" alt="Jar de votos" class="w-full drop-shadow-xl">
+          <div id="jarPapers" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+        </div>
+        <div class="mt-1 bg-white rounded-full px-4 py-1 shadow flex items-center gap-2">
+          <img src="img/swear.png" alt="Votos" class="w-5 h-5">
+          <span id="jarCount" class="font-bold text-purple-700">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boton para agregar -->
+    <div class="flex justify-center mt-6">
+      <button id="openModalBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-6 py-3 rounded-full shadow-lg transition flex items-center gap-2">
+        <i class="fa-solid fa-plus"></i>
+        ¿Qué dijo ahora?
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Modal agregar card -->
+  <div id="cardModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center px-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 relative">
+      <button id="closeModalBtn" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+      <h2 class="text-2xl font-bold text-purple-700 mb-4">Gabi dijo...</h2>
+      <form id="cardForm">
+        <textarea id="cardText" required maxlength="280" rows="4" class="w-full border border-gray-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-purple-400 resize-none"></textarea>
+        <div class="flex justify-end gap-3 mt-4">
+          <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-full text-gray-500 hover:bg-gray-100 transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-pink-500 hover:bg-pink-600 text-white font-semibold transition flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            Publicar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+  const CARDS_KEY = 'gabi_cards';
+  const CHARACTER_KEY = 'gabi_character';
+
+  const CHARACTERS = [
+    { id: 'Angel', img: 'img/angel.png' },
+    { id: 'Anais', img: 'img/anais.png' },
+    { id: 'Gabriela', img: 'img/gabriela.png' },
+    { id: 'Nelson', img: 'img/nelson.png' }
+  ];
+
+  const selectedName = sessionStorage.getItem(CHARACTER_KEY);
+  if (!selectedName) {
+    location.href = 'login.html';
+    throw new Error('Redirecting to login');
+  }
+
+  const currentCharacter = CHARACTERS.find(c => c.id === selectedName);
+  const currentUser = { id: currentCharacter.id, name: currentCharacter.id };
+
+  document.getElementById('currentCharImg').src = currentCharacter.img;
+  document.getElementById('currentCharImg').alt = currentCharacter.id;
+  document.getElementById('currentCharName').textContent = currentCharacter.id;
+  document.getElementById('switchCharBtn').addEventListener('click', () => {
+    sessionStorage.removeItem(CHARACTER_KEY);
+    location.href = 'login.html';
+  });
+
+  function loadCards() {
+    return JSON.parse(localStorage.getItem(CARDS_KEY) || '[]');
+  }
+  function saveCards(cards) {
+    localStorage.setItem(CARDS_KEY, JSON.stringify(cards));
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function timeAgo(timestamp) {
+    const diff = Math.floor((Date.now() - timestamp) / 1000);
+    if (diff < 60) return 'hace un momento';
+    if (diff < 3600) return `hace ${Math.floor(diff / 60)} min`;
+    if (diff < 86400) return `hace ${Math.floor(diff / 3600)} h`;
+    return `hace ${Math.floor(diff / 86400)} d`;
+  }
+
+  function totalVotes() {
+    return loadCards().reduce((sum, c) => sum + c.votes.length, 0);
+  }
+
+  const JAR_MAX_PAPERS = 60;
+  let jarPaperCount = 0;
+
+  function addJarPaper(index) {
+    const container = document.getElementById('jarPapers');
+
+    const bottom = 88;
+    const topLimit = 46;
+    const perLayer = 7;
+    const layerHeight = 4.5;
+    const usableWidth = 58;
+
+    const layer = Math.floor(index / perLayer);
+    const posInLayer = index % perLayer;
+    const baseTop = Math.max(topLimit, bottom - layer * layerHeight);
+    const baseLeft = 18 + (posInLayer / (perLayer - 1)) * usableWidth;
+
+    const top = baseTop + (Math.random() * 4 - 2);
+    const left = Math.min(78, Math.max(18, baseLeft + (Math.random() * 6 - 3)));
+    const rotation = Math.round(Math.random() * 360);
+    const size = 16 + Math.round(Math.random() * 8);
+
+    const paper = document.createElement('div');
+    paper.className = 'absolute transition-all duration-500 ease-out bg-gradient-to-br from-amber-100 to-yellow-200';
+    paper.style.left = left + '%';
+    paper.style.top = top + '%';
+    paper.style.width = size + 'px';
+    paper.style.height = size + 'px';
+    paper.style.clipPath = 'polygon(15% 0%, 85% 8%, 100% 35%, 92% 88%, 55% 100%, 8% 82%, 0% 28%)';
+    paper.style.border = '1.5px solid rgba(120,90,20,0.6)';
+    paper.style.boxShadow = '0 1px 3px rgba(0,0,0,0.35)';
+    paper.style.opacity = '0';
+    paper.style.transform = `scale(0) rotate(${rotation}deg)`;
+    container.appendChild(paper);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        paper.style.opacity = '1';
+        paper.style.transform = `scale(1) rotate(${rotation}deg)`;
+      });
+    });
+  }
+
+  function updateJarPapers(total) {
+    const target = Math.min(total, JAR_MAX_PAPERS);
+    if (target < jarPaperCount) {
+      document.getElementById('jarPapers').innerHTML = '';
+      jarPaperCount = 0;
+    }
+    while (jarPaperCount < target) {
+      addJarPaper(jarPaperCount);
+      jarPaperCount++;
+    }
+  }
+
+  function updateJar() {
+    const total = totalVotes();
+    document.getElementById('jarCount').textContent = total;
+    updateJarPapers(total);
+  }
+
+  function renderCards() {
+    const cards = loadCards().slice().sort((a, b) => b.createdAt - a.createdAt);
+    const container = document.getElementById('cardsContainer');
+    const emptyState = document.getElementById('emptyState');
+    container.innerHTML = '';
+
+    if (cards.length === 0) {
+      emptyState.classList.remove('hidden');
+    } else {
+      emptyState.classList.add('hidden');
+    }
+
+    const maxVotes = CHARACTERS.length;
+
+    cards.forEach(card => {
+      const hasVoted = card.votes.includes(currentUser.id);
+      const allVoted = card.votes.length >= maxVotes;
+      const author = CHARACTERS.find(c => c.id === card.author);
+      const cardEl = document.createElement('div');
+      cardEl.className = 'bg-white rounded-xl shadow p-4 flex flex-col gap-2';
+
+      cardEl.innerHTML = `
+        <div class="flex items-start gap-2">
+          <i class="fa-solid fa-quote-left text-pink-300 mt-1"></i>
+          <div>
+            <p class="font-bold text-purple-600 text-sm">Gabi dijo...</p>
+            <p class="text-gray-700 whitespace-pre-wrap">${escapeHtml(card.text)}</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between mt-2 border-t pt-2 border-gray-100">
+          <span class="text-xs text-gray-400 flex items-center gap-1">
+            ${author ? `<img src="${author.img}" alt="${escapeHtml(author.id)}" class="w-5 h-5 rounded-full object-cover object-top">` : '<i class="fa-solid fa-user text-gray-300"></i>'}
+            ${escapeHtml(card.author)} · ${timeAgo(card.createdAt)}
+          </span>
+          <button data-id="${card.id}" class="voteBtn flex items-center gap-2 px-3 py-1 rounded-full text-sm font-semibold transition ${allVoted ? 'bg-blue-500 text-white' : 'bg-pink-500 text-white hover:bg-pink-600'} ${hasVoted ? 'cursor-default' : ''}" ${hasVoted ? 'disabled' : ''}>
+            <img src="img/angry.png" alt="Votar" class="w-4 h-4 invert brightness-0">
+            <span>${card.votes.length}/${maxVotes}</span>
+          </button>
+        </div>
+      `;
+
+      container.appendChild(cardEl);
+    });
+
+    document.querySelectorAll('.voteBtn').forEach(btn => {
+      btn.addEventListener('click', () => voteCard(btn.getAttribute('data-id')));
+    });
+
+    updateJar();
+  }
+
+  function voteCard(cardId) {
+    const cards = loadCards();
+    const card = cards.find(c => c.id === cardId);
+    if (!card) return;
+    if (card.votes.includes(currentUser.id)) return;
+    card.votes.push(currentUser.id);
+    saveCards(cards);
+    renderCards();
+  }
+
+  function addCard(text) {
+    const cards = loadCards();
+    const newCard = {
+      id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      text,
+      author: currentUser.name,
+      votes: [currentUser.id],
+      createdAt: Date.now()
+    };
+    cards.push(newCard);
+    saveCards(cards);
+    renderCards();
+  }
+
+  const modal = document.getElementById('cardModal');
+  const openModalBtn = document.getElementById('openModalBtn');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const cancelModalBtn = document.getElementById('cancelModalBtn');
+  const cardForm = document.getElementById('cardForm');
+  const cardText = document.getElementById('cardText');
+
+  function openModal() {
+    modal.classList.remove('hidden');
+    cardText.value = '';
+    cardText.focus();
+  }
+  function closeModal() {
+    modal.classList.add('hidden');
+  }
+
+  openModalBtn.addEventListener('click', openModal);
+  closeModalBtn.addEventListener('click', closeModal);
+  cancelModalBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+  cardForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = cardText.value.trim();
+    if (!text) return;
+    addCard(text);
+    closeModal();
+  });
+
+  renderCards();
+</script>
+</body>
+</html>
