@@ -46,11 +46,10 @@
       <div class="flex-1 w-full">
         <div id="cardsContainer" class="bg-white/60 rounded-2xl p-4 shadow-inner overflow-auto max-h-[40vh] space-y-4">
           <!-- Los cards se insertan aqui via JS -->
-        </div>
-
-        <div id="emptyState" class="hidden text-center text-gray-400 py-10">
-          <i class="fa-solid fa-comment-slash text-4xl mb-3"></i>
-          <p>Todavia no hay frases. ¡Se la primera persona en agregar una!</p>
+          <div id="emptyState" class="hidden text-center text-gray-400 py-10">
+            <i class="fa-solid fa-comment-slash text-4xl mb-3"></i>
+            <p>Todavia no hay frases. ¡Se la primera persona en agregar una!</p>
+          </div>
         </div>
       </div>
 
@@ -214,7 +213,9 @@
     const cards = loadCards().slice().sort((a, b) => b.createdAt - a.createdAt);
     const container = document.getElementById('cardsContainer');
     const emptyState = document.getElementById('emptyState');
-    container.innerHTML = '';
+    Array.from(container.children).forEach(child => {
+      if (child.id !== 'emptyState') child.remove();
+    });
 
     if (cards.length === 0) {
       emptyState.classList.remove('hidden');

@@ -69,7 +69,7 @@
   const CHARACTER_KEY = 'gabi_character';
 
   if (sessionStorage.getItem(CHARACTER_KEY)) {
-    location.href = 'index.html';
+    location.href = '/';
   }
 
   let currentIndex = 0;
@@ -118,7 +118,7 @@
   function selectCharacter() {
     const char = CHARACTERS[currentIndex];
     sessionStorage.setItem(CHARACTER_KEY, char.id);
-    location.href = 'index.html';
+    location.href = '/';
   }
 
   document.getElementById('selectBtn').addEventListener('click', selectCharacter);
