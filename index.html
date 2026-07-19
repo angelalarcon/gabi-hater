@@ -95,8 +95,27 @@
     </div>
   </div>
 
-<script>
-  const CARDS_KEY = 'gabi_cards';
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import {
+    getFirestore, collection, query, orderBy, onSnapshot,
+    addDoc, doc, updateDoc, arrayUnion, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBOApDszpm1faCEynjpAZ_T7xmtZHvv0DU",
+    authDomain: "gabi-hater.firebaseapp.com",
+    projectId: "gabi-hater",
+    storageBucket: "gabi-hater.firebasestorage.app",
+    messagingSenderId: "940901296492",
+    appId: "1:940901296492:web:c3103bff8d72cfdb95eb49",
+    measurementId: "G-9CBQTEWLGS"
+  };
+
+  const firebaseApp = initializeApp(firebaseConfig);
+  const db = getFirestore(firebaseApp);
+  const cardsCollection = collection(db, 'cards');
+
   const CHARACTER_KEY = 'gabi_character';
 
   const CHARACTERS = [
@@ -123,13 +142,6 @@
     location.href = 'login.html';
   });
 
-  function loadCards() {
-    return JSON.parse(localStorage.getItem(CARDS_KEY) || '[]');
-  }
-  function saveCards(cards) {
-    localStorage.setItem(CARDS_KEY, JSON.stringify(cards));
-  }
-
   function escapeHtml(str) {
     const div = document.createElement('div');
     div.textContent = str;
@@ -137,15 +149,13 @@
   }
 
   function timeAgo(timestamp) {
-    const diff = Math.floor((Date.now() - timestamp) / 1000);
+    if (!timestamp) return 'justo ahora';
+    const ms = typeof timestamp.toMillis === 'function' ? timestamp.toMillis() : timestamp;
+    const diff = Math.floor((Date.now() - ms) / 1000);
     if (diff < 60) return 'hace un momento';
     if (diff < 3600) return `hace ${Math.floor(diff / 60)} min`;
     if (diff < 86400) return `hace ${Math.floor(diff / 3600)} h`;
     return `hace ${Math.floor(diff / 86400)} d`;
-  }
-
-  function totalVotes() {
-    return loadCards().reduce((sum, c) => sum + c.votes.length, 0);
   }
 
   const JAR_MAX_PAPERS = 60;
@@ -203,14 +213,12 @@
     }
   }
 
-  function updateJar() {
-    const total = totalVotes();
+  function updateJar(total) {
     document.getElementById('jarCount').textContent = total;
     updateJarPapers(total);
   }
 
-  function renderCards() {
-    const cards = loadCards().slice().sort((a, b) => b.createdAt - a.createdAt);
+  function renderCards(cards) {
     const container = document.getElementById('cardsContainer');
     const emptyState = document.getElementById('emptyState');
     Array.from(container.children).forEach(child => {
@@ -224,8 +232,10 @@
     }
 
     const maxVotes = CHARACTERS.length;
+    let totalVotes = 0;
 
     cards.forEach(card => {
+      totalVotes += card.votes.length;
       const hasVoted = card.votes.includes(currentUser.id);
       const allVoted = card.votes.length >= maxVotes;
       const author = CHARACTERS.find(c => c.id === card.author);
@@ -259,32 +269,29 @@
       btn.addEventListener('click', () => voteCard(btn.getAttribute('data-id')));
     });
 
-    updateJar();
+    updateJar(totalVotes);
   }
 
-  function voteCard(cardId) {
-    const cards = loadCards();
-    const card = cards.find(c => c.id === cardId);
-    if (!card) return;
-    if (card.votes.includes(currentUser.id)) return;
-    card.votes.push(currentUser.id);
-    saveCards(cards);
-    renderCards();
+  async function voteCard(cardId) {
+    await updateDoc(doc(db, 'cards', cardId), {
+      votes: arrayUnion(currentUser.id)
+    });
   }
 
-  function addCard(text) {
-    const cards = loadCards();
-    const newCard = {
-      id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+  async function addCard(text) {
+    await addDoc(cardsCollection, {
       text,
       author: currentUser.name,
       votes: [currentUser.id],
-      createdAt: Date.now()
-    };
-    cards.push(newCard);
-    saveCards(cards);
-    renderCards();
+      createdAt: serverTimestamp()
+    });
   }
+
+  const cardsQuery = query(cardsCollection, orderBy('createdAt', 'desc'));
+  onSnapshot(cardsQuery, (snapshot) => {
+    const cards = snapshot.docs.map(d => ({ id: d.id, ...d.data(), votes: d.data().votes || [] }));
+    renderCards(cards);
+  });
 
   const modal = document.getElementById('cardModal');
   const openModalBtn = document.getElementById('openModalBtn');
@@ -307,15 +314,13 @@
   cancelModalBtn.addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
-  cardForm.addEventListener('submit', (e) => {
+  cardForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = cardText.value.trim();
     if (!text) return;
-    addCard(text);
+    await addCard(text);
     closeModal();
   });
-
-  renderCards();
 </script>
 </body>
 </html>
